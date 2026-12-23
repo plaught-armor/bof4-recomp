@@ -71,7 +71,7 @@ map_mods: struct {
 map_mods_init :: proc() -> bool {
 	map_mods.dir = os.get_env("BOF4_MAPS", context.allocator)
 	if map_mods.dir == "" {
-		map_mods.dir = "maps"
+		map_mods.dir = web_dir != "" ? strings.clone(fmt.tprintf("%s/maps", web_dir)) : "maps"
 	}
 	map_mods.next = spu.dma_cdrom_hook
 	spu.dma_cdrom_hook = map_mods_dma

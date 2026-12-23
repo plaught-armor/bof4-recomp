@@ -22,6 +22,7 @@
 !/port/build.sh
 !/port/build.bat
 !/port/src/
+!/port/web/
 /port/src/rec/
 /tools/bof4tools
 /tools/bof4tools.exe

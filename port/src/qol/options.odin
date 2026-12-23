@@ -380,6 +380,9 @@ config_path :: proc() -> (path: string, named: bool) {
 	if path != "" {
 		return path, true
 	}
+	if web_dir != "" {
+		return fmt.tprintf("%s/%s", web_dir, DEFAULT_CONFIG_PATH), false
+	}
 	return DEFAULT_CONFIG_PATH, false
 }
 

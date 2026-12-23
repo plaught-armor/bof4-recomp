@@ -364,6 +364,30 @@ boot :: proc() -> bool {
 	return true
 }
 
+// boot for the browser (port/web): the files kept with the disc's data in
+// dir, set for this run the settings given as {"section.key", value}, and
+// the picture on the CPU, as a page has no Vulkan.
+boot_web :: proc(dir: string, settings: [][2]string) -> bool {
+	web_dir = strings.clone(dir)
+	if !boot() {
+		return false
+	}
+	for s in settings {
+		section, _, key := strings.partition(s[0], ".")
+		if !apply_setting(section, key, s[1]) {
+			fmt.eprintfln("config: ignoring bad setting %s = %s", s[0], s[1])
+		}
+	}
+	config.window_hardware = false
+	config_boot = config
+	render.hardware_renderer = false
+	return true
+}
+
+// boot_web's directory, "" natively.
+@(private)
+web_dir: string
+
 // Install every feature hook (after boot and host.platform_init).
 init :: proc() -> bool {
 	masters_init()
