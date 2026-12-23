@@ -63,13 +63,13 @@ status: struct {
 status_init :: proc() -> bool {
 	original, ok := cpu.hook_overlay(RESIST_CHECK, SLOT_ENGINE, ROUND_ID, resist_check)
 	if !ok {
-		fmt.eprintf("qol: battle function %08x not found\n", RESIST_CHECK)
+		fmt.eprintf("qol: battle function %08x not found\n", u32(RESIST_CHECK))
 		return false
 	}
 	status.check = original
 	original, ok = cpu.hook_overlay(STATUS_SET, SLOT_ENGINE, ROUND_ID, status_set)
 	if !ok {
-		fmt.eprintf("qol: battle function %08x not found\n", STATUS_SET)
+		fmt.eprintf("qol: battle function %08x not found\n", u32(STATUS_SET))
 		return false
 	}
 	status.set = original

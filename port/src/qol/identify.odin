@@ -150,7 +150,7 @@ identify_init :: proc() -> bool {
 	text, text_ok := cpu.hook(TEXT_DRAW, text_draw)
 	setup, setup_ok := cpu.hook_overlay(PARTY_SETUP, SLOT_MENU, BATTLE_ID, party_setup)
 	if !draw_ok || !text_ok || !setup_ok {
-		fmt.eprintf("qol: identify function %08x / %08x / %08x not found\n", DATA_DRAW, TEXT_DRAW, PARTY_SETUP)
+		fmt.eprintf("qol: identify function %08x / %08x / %08x not found\n", u32(DATA_DRAW), u32(TEXT_DRAW), u32(PARTY_SETUP))
 		return false
 	}
 	identify.draw = draw

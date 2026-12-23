@@ -263,19 +263,19 @@ camp_menu_init :: proc() -> bool {
 	host.pad_hook = start_as_square
 	ok: bool
 	if camp.tick, ok = cpu.hook_overlay(CAMP_TICK, SLOT_MENU, CAMP_ID, camp_tick); !ok {
-		fmt.eprintf("qol: camp menu function %08x not found\n", CAMP_TICK)
+		fmt.eprintf("qol: camp menu function %08x not found\n", u32(CAMP_TICK))
 		return false
 	}
 	if camp.command_draw, ok = cpu.hook_overlay(COMMAND_DRAW, SLOT_MENU, CAMP_ID, command_draw); !ok {
-		fmt.eprintf("qol: camp menu function %08x not found\n", COMMAND_DRAW)
+		fmt.eprintf("qol: camp menu function %08x not found\n", u32(COMMAND_DRAW))
 		return false
 	}
 	if camp.time_draw, ok = cpu.hook_overlay(TIME_DRAW, SLOT_MENU, CAMP_ID, time_draw); !ok {
-		fmt.eprintf("qol: camp menu function %08x not found\n", TIME_DRAW)
+		fmt.eprintf("qol: camp menu function %08x not found\n", u32(TIME_DRAW))
 		return false
 	}
 	if camp.zenny_draw, ok = cpu.hook_overlay(ZENNY_DRAW, SLOT_MENU, CAMP_ID, zenny_draw); !ok {
-		fmt.eprintf("qol: camp menu function %08x not found\n", ZENNY_DRAW)
+		fmt.eprintf("qol: camp menu function %08x not found\n", u32(ZENNY_DRAW))
 		return false
 	}
 	return true

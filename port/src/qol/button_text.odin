@@ -143,7 +143,7 @@ button_text_init :: proc() -> bool {
 	text, text_ok := cpu.hook(TEXT_DRAW, text_draw)
 	dialogue, dialogue_ok := cpu.hook(DIALOGUE_DRAW, dialogue_draw)
 	if !text_ok || !dialogue_ok {
-		fmt.eprintf("qol: text draw %08x / %08x not found\n", TEXT_DRAW, DIALOGUE_DRAW)
+		fmt.eprintf("qol: text draw %08x / %08x not found\n", u32(TEXT_DRAW), u32(DIALOGUE_DRAW))
 		return false
 	}
 	button_text.text = text

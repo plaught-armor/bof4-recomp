@@ -80,7 +80,7 @@ shake: struct {
 shake_init :: proc() -> bool {
 	original, ok := cpu.hook(VIEW_BUILD, view_build)
 	if !ok {
-		fmt.eprintf("qol: view builder %08x not found\n", VIEW_BUILD)
+		fmt.eprintf("qol: view builder %08x not found\n", u32(VIEW_BUILD))
 		return false
 	}
 	shake.view_build = original

@@ -57,6 +57,7 @@
 // Other screens (menus) get tween.odin's screen-space prim blend instead.
 package qol
 
+import "base:intrinsics"
 import "core:fmt"
 import "core:math"
 import "core:slice"
@@ -259,7 +260,7 @@ inbetween_init :: proc() -> bool {
 	}
 	original_send, hooked := cpu.hook(DRAW_OTAG_ENV, draw_otag_env)
 	if !hooked {
-		fmt.eprintf("qol: DrawOTagEnv %08x not found\n", DRAW_OTAG_ENV)
+		fmt.eprintf("qol: DrawOTagEnv %08x not found\n", u32(DRAW_OTAG_ENV))
 		return false
 	}
 	cp, cp_err := new(psx.Checkpoint)
@@ -277,7 +278,7 @@ inbetween_init :: proc() -> bool {
 	}
 	original_battle, found := cpu.hook(BATTLE_DRAW, battle_draw)
 	if !found {
-		fmt.eprintf("qol: battle draw %08x not found\n", BATTLE_DRAW)
+		fmt.eprintf("qol: battle draw %08x not found\n", u32(BATTLE_DRAW))
 		return false
 	}
 	host.present_hook = inbetween_present
@@ -540,6 +541,17 @@ inbetween_pass :: proc(f: f64, index: int) -> bool {
 	return ok
 }
 
+// render.hi_only_begin for the hi-res target's picture. Later ps-recomp
+// commits ask whether the picture is the wide one; the port draws none.
+@(private = "file")
+hi_only_begin :: proc() -> bool {
+	when intrinsics.type_proc_parameter_count(type_of(render.hi_only_begin)) == 0 {
+		return render.hi_only_begin()
+	} else {
+		return render.hi_only_begin(false)
+	}
+}
+
 @(private = "file")
 inbetween_draw :: proc(f: f64, index: int, hi_only: bool) -> (ok, missed: bool) {
 	main := inbetween.otag_regs
@@ -553,7 +565,7 @@ inbetween_draw :: proc(f: f64, index: int, hi_only: bool) -> (ok, missed: bool) 
 	}
 	defer psx.checkpoint_restore(inbetween.checkpoint)
 	// Ends before the restore (defers run last first).
-	hi := hi_only && render.hi_only_begin()
+	hi := hi_only && hi_only_begin()
 	defer if hi {
 		missed = render.hi_only_end()
 	}

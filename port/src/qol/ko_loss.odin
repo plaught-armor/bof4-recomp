@@ -62,7 +62,7 @@ ko_loss: struct {
 ko_loss_init :: proc() -> bool {
 	original, ok := cpu.hook_overlay(RECOMPUTE, SLOT_GAME, RECOMPUTE_ID, recompute)
 	if !ok {
-		fmt.eprintf("qol: stats function %08x not found\n", RECOMPUTE)
+		fmt.eprintf("qol: stats function %08x not found\n", u32(RECOMPUTE))
 		return false
 	}
 	ko_loss.recompute = original

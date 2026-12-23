@@ -63,7 +63,7 @@ popup: struct {
 popup_init :: proc() -> bool {
 	original, ok := cpu.hook_overlay(POPUP_TICK, SLOT_MENU, BATTLE_ID, popup_tick)
 	if !ok {
-		fmt.eprintf("qol: battle function %08x not found\n", POPUP_TICK)
+		fmt.eprintf("qol: battle function %08x not found\n", u32(POPUP_TICK))
 		return false
 	}
 	popup.tick = original

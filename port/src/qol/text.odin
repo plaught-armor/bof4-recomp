@@ -46,7 +46,7 @@ text: struct {
 text_init :: proc() -> bool {
 	original, ok := cpu.hook(TEXT_TICK, text_tick)
 	if !ok {
-		fmt.eprintf("qol: text tick %08x not found\n", TEXT_TICK)
+		fmt.eprintf("qol: text tick %08x not found\n", u32(TEXT_TICK))
 		return false
 	}
 	text.original = original

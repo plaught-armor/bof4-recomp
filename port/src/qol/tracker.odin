@@ -302,14 +302,14 @@ flag_log_vblank :: proc() {
 	first := !flag_log.primed
 	flag_log.primed = true
 	for &old, i in flag_log.flags {
-		at := u32(FLAGS_LO + i)
+		at := FLAGS_LO + u32(i)
 		if at >= POSITION_LO && at < POSITION_HI {
 			continue
 		}
 		flag_log_byte(at, &old, first)
 	}
 	for &old, i in flag_log.party {
-		flag_log_byte(u32(PARTY_LO + i), &old, first)
+		flag_log_byte(PARTY_LO + u32(i), &old, first)
 	}
 }
 

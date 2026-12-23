@@ -44,7 +44,7 @@ guard: struct {
 guard_init :: proc() -> bool {
 	original, ok := cpu.hook_overlay(ROUND_END, SLOT_ENGINE, ROUND_ID, round_end)
 	if !ok {
-		fmt.eprintf("qol: battle function %08x not found\n", ROUND_END)
+		fmt.eprintf("qol: battle function %08x not found\n", u32(ROUND_END))
 		return false
 	}
 	guard.round_end = original

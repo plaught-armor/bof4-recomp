@@ -65,7 +65,7 @@ victory: struct {
 victory_init :: proc() -> bool {
 	original, ok := cpu.hook_overlay(END_TICK, SLOT_ENGINE, END_ID, victory_tick)
 	if !ok {
-		fmt.eprintf("qol: battle end function %08x not found\n", END_TICK)
+		fmt.eprintf("qol: battle end function %08x not found\n", u32(END_TICK))
 		return false
 	}
 	victory.tick = original

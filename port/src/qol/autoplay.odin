@@ -442,7 +442,7 @@ autoplay_init :: proc() -> bool {
 	ok: bool
 	auto.file_load, ok = cpu.hook(FILE_LOAD, file_load)
 	if !ok {
-		fmt.eprintf("BOF4_AUTO: file loader %08x not found\n", FILE_LOAD)
+		fmt.eprintf("BOF4_AUTO: file loader %08x not found\n", u32(FILE_LOAD))
 	}
 	return ok
 }

@@ -414,8 +414,13 @@ load_config :: proc() -> bool {
 	if !named && !os.exists(path) {
 		return true
 	}
-	m, err, ok := ini.load_map_from_path(path, context.temp_allocator)
-	if err != nil || !ok {
+	text, rerr := os.read_entire_file(path, context.temp_allocator)
+	if rerr != nil {
+		fmt.eprintln("config: cannot read", path, rerr)
+		return false
+	}
+	m, err := ini.load_map_from_string(string(text), context.temp_allocator)
+	if err != nil {
 		fmt.eprintln("config: cannot read", path, err)
 		return false
 	}

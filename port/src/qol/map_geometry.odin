@@ -1661,7 +1661,7 @@ map_check_draw :: proc(game: cpu.Func_Proc, native: proc(), interface: []u32, la
 		} else if run_start >= 0 {
 			if map_geometry.mismatches < 6 && !timed {
 				fmt.eprintfln("mapcheck: %s: ram %#08x..%#08x differs (game %02x native %02x)",
-					label, 0x80000000 + run_start, 0x80000000 + i, after[run_start], cpu.ram[run_start])
+					label, 0x80000000 + u32(run_start), 0x80000000 + u32(i), after[run_start], cpu.ram[run_start])
 			}
 			run_start = -1
 		}

@@ -132,7 +132,7 @@ restored: struct {
 restored_init :: proc() -> bool {
 	copy_fn, ok := cpu.hook_overlay(SHOP_COPY, SLOT_MENU, SHOP_ID, shop_copy)
 	if !ok {
-		fmt.eprintf("qol: restored items function %08x not found\n", SHOP_COPY)
+		fmt.eprintf("qol: restored items function %08x not found\n", u32(SHOP_COPY))
 		return false
 	}
 	restored.copy = copy_fn

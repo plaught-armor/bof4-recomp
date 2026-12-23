@@ -115,7 +115,7 @@ learning: struct {
 learning_init :: proc() -> bool {
 	original, ok := cpu.hook_overlay(LEARN_CHECK, SLOT_ENGINE, ROUND_ID, learn_check)
 	if !ok {
-		fmt.eprintf("qol: battle function %08x not found\n", LEARN_CHECK)
+		fmt.eprintf("qol: battle function %08x not found\n", u32(LEARN_CHECK))
 		return false
 	}
 	learning.check = original

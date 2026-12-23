@@ -297,13 +297,13 @@ ai: struct {
 ai_init :: proc() -> bool {
 	original, ok := cpu.hook_overlay(RANDOM_MEMBER, SLOT_ENGINE, ROUND_ID, random_member)
 	if !ok {
-		fmt.eprintf("qol: battle function %08x not found\n", RANDOM_MEMBER)
+		fmt.eprintf("qol: battle function %08x not found\n", u32(RANDOM_MEMBER))
 		return false
 	}
 	ai.random_member = original
 	original, ok = cpu.hook_overlay(DECIDE, SLOT_ENGINE, ROUND_ID, decide)
 	if !ok {
-		fmt.eprintf("qol: battle function %08x not found\n", DECIDE)
+		fmt.eprintf("qol: battle function %08x not found\n", u32(DECIDE))
 		return false
 	}
 	ai.decide = original

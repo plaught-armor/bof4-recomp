@@ -272,7 +272,7 @@ balance_init :: proc() -> bool {
 	rebuild, rebuild_ok := cpu.hook_overlay(STAT_REBUILD, SLOT_GAME, GAME_ID, stat_rebuild)
 	setup, setup_ok := cpu.hook_overlay(ENEMY_SETUP, SLOT_MENU, BATTLE_ID, enemy_setup)
 	if !rebuild_ok || !setup_ok {
-		fmt.eprintf("qol: balance function %08x / %08x not found\n", STAT_REBUILD, ENEMY_SETUP)
+		fmt.eprintf("qol: balance function %08x / %08x not found\n", u32(STAT_REBUILD), u32(ENEMY_SETUP))
 		return false
 	}
 	balance.rebuild = rebuild

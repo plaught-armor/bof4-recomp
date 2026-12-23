@@ -45,7 +45,7 @@ rewards: struct {
 rewards_init :: proc() -> bool {
 	original, ok := cpu.hook_overlay(BTLEND_INIT, SLOT_ENGINE, BTLEND_ID, btlend_init)
 	if !ok {
-		fmt.eprintf("qol: battle function %08x not found\n", BTLEND_INIT)
+		fmt.eprintf("qol: battle function %08x not found\n", u32(BTLEND_INIT))
 		return false
 	}
 	rewards.init = original

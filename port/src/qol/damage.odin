@@ -64,7 +64,7 @@ damage: struct {
 damage_init :: proc() -> bool {
 	original, ok := cpu.hook_overlay(HP_APPLY, SLOT_ENGINE, ROUND_ID, hp_apply)
 	if !ok {
-		fmt.eprintf("qol: battle function %08x not found\n", HP_APPLY)
+		fmt.eprintf("qol: battle function %08x not found\n", u32(HP_APPLY))
 		return false
 	}
 	damage.apply = original

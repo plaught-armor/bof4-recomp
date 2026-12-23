@@ -75,7 +75,7 @@ PANEL_CLOSE :: host.PAD_CROSS | host.PAD_CIRCLE | host.PAD_TRIANGLE
 menu_draw_init :: proc() -> bool {
 	original, ok := cpu.hook(FRAME_END, frame_end)
 	if !ok {
-		fmt.eprintf("qol: frame end %08x not found\n", FRAME_END)
+		fmt.eprintf("qol: frame end %08x not found\n", u32(FRAME_END))
 		return false
 	}
 	menu_draw.frame_end = original
