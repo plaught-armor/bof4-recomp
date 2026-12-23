@@ -1,0 +1,41 @@
+# From power on, with no saved game, into a new game (tests/web.py). Written
+# without the disc at hand: the title's timing is a guess, so both buttons are
+# pressed over and over until the first field gives control.
+timeout 30000
+wait 900
+press start
+wait 90
+press cross
+wait 90
+press start
+wait 90
+press cross
+wait 90
+press start
+wait 90
+press cross
+wait 90
+press start
+wait 90
+press cross
+wait 90
+press start
+wait 90
+press cross
+wait 90
+press start
+wait 90
+press cross
+wait 90
+press start
+wait 90
+press cross
+wait 90
+press start
+wait 90
+press cross
+wait 90
+until field
+log on the field
+wait 300
+quit

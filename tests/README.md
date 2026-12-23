@@ -61,3 +61,18 @@ changed (route finished, stair climbs, map check). To see the pictures, rerun
 the case by hand with `BOF4_DUMP=<dir> BOF4_DUMP_WINDOW=1 BOF4_DUMP_FROM=<n>`
 and without `BOF4_DUMP_HASH`. The environment `run.py` sets is in its `run()`
 function.
+
+## The browser build
+
+`web.py` checks `port/web` (ps-recomp's docs/porting.md, "On the web"). It
+needs `genisoimage` and `odin`; with no disc it runs on made-up ones. With
+the disc, one command builds the page, plays the start of the game in
+Chromium (Node with Playwright) and leaves screenshots and the log in
+`tests/local/web/`:
+
+```
+python3 tests/web.py --browser --disc "Breath of Fire IV.cue"
+```
+
+It takes the `ps-recomp` submodule; `--ps-recomp DIR` names another checkout.
+Both trees need to be without changes, or the page runs interpreted.

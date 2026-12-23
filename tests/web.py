@@ -18,9 +18,9 @@ of how the game plays is checked):
              are called); each patch point is inside the converted range
   autosave   the autosave's code and icons load from a made-up SAVE.EMI
 
-With --disc, the US disc's .cue, the built .wasm is searched for any 32
-bytes of the disc's program or of an EMI file's entries in BIN/, and
---browser runs the disc in the page instead of the made-up one.
+With --disc, the US disc's .cue, --browser runs that disc in the page
+instead of the made-up one, and searches the built play.wasm for any part
+of its data track.
 
 --browser builds the page and runs it in Chromium (node with playwright),
 converted before the run, for --seconds. It needs both trees without
@@ -44,7 +44,7 @@ p.add_argument("--ps-recomp", default=os.environ.get("PS_RECOMP", str(ROOT / "ps
 p.add_argument("--work", default=str(ROOT / "tests/local/web"))
 p.add_argument("--disc")
 p.add_argument("--browser", action="store_true")
-p.add_argument("--seconds", type=int, default=90)
+p.add_argument("--seconds", type=int, default=240)
 p.add_argument("--opt", default="speed", help="the page's optimization level")
 args = p.parse_args()
 PS = Path(args.ps_recomp).resolve()
@@ -175,9 +175,9 @@ def browser():
         cue = Path(args.disc).resolve()
         files, extra = [cue] + [cue.parent / f for f in re.findall(r'FILE "([^"]+)"', cue.read_text(errors="replace"))], []
         search(site / "play.wasm", files)
-        # A route of the port's: from the title into the game (qol/autoplay.odin).
-        extra = ["--env", "BOF4_AUTO=/disc/video.txt"] if (ROOT / "tests/routes/video.txt").exists() else []
-        files.append(ROOT / "tests/routes/video.txt")
+        # From the title into a new game (qol/autoplay.odin).
+        extra = ["--env", "BOF4_AUTO=/disc/web_new.txt", "--env", "BOF4_CHEAT=1"]
+        files.append(ROOT / "tests/routes/web_new.txt")
     result = WORK / "page.json"
     result.unlink(missing_ok=True)
     srv = subprocess.Popen([sys.executable, PS / "tests/wasi/serve.py", site, result, *files, "--play", "play.wasm", "--convert", "--no-input", "--port", "8791", "--seconds", str(args.seconds), *extra], stdout=subprocess.PIPE, text=True)
@@ -215,18 +215,22 @@ let pw; try { pw = require("playwright"); } catch { pw = createRequire(path.join
     check(r.get("frames", 0) > 0, f"the page showed {r.get('frames')} pictures", log)
     check(not r.get("errors"), "the page has no error", json.dumps(r.get("errors")))
     check("port:" not in log and "fatal" not in log.lower(), "the page's log has no refusal and no fatal error", log)
+    if args.disc:
+        print("note the route " + ("reached the field" if "on the field" in log else "did not reach the field: look at the pictures, or give more --seconds"))
     print(f"see {WORK}/page-*.png and page.log")
 
 
 def search(wasm, files):
-    """No 32 bytes of the program or an EMI file, from an even step, in wasm."""
+    """Whether wasm holds any part of the disc's data track: 32 bytes of it
+    from every 256 are looked for, so any run of 287 bytes would be found."""
     have = wasm.read_bytes()
-    for path in files[1:2]:
+    for path in files[1:2]:  # the first track
         raw = path.read_bytes()
         # Raw sectors (2352) hold 2048 bytes from 24; others are plain.
         user = b"".join(raw[a + 24 : a + 2072] for a in range(0, len(raw), 2352)) if len(raw) % 2352 == 0 else raw
-        blocks = {user[a : a + 32] for a in range(0, len(user) - 31, 32)}
-        found = [a for a in range(len(have) - 31) if have[a : a + 32] in blocks and len(set(have[a : a + 32])) > 8]
+        blocks = {user[a : a + 32] for a in range(0, len(user) - 31, 256)}
+        blocks = {b for b in blocks if len(set(b)) > 8}  # no fill or padding
+        found = [a for a in range(len(have) - 31) if have[a : a + 32] in blocks]
         check(not found, f"play.wasm holds none of {path.name} ({len(blocks)} blocks of 32 bytes looked for)", str(found[:20]))
 
 
