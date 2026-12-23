@@ -23,16 +23,19 @@
 // copies the game region after it; the checksum is the XOR of all bytes before
 // SAVE_CHECKSUM, as the save screen computes it. The icon is the one exception:
 // SAVE_BUILD reads it from VRAM, where only the save screen uploads it, so the
-// header gets the save number's icon from SAVE_ICONS (extracted from the disc
-// by `bof4tools emi-extract`) instead.
+// header gets the save number's icon from SAVE.EMI's icon texture instead.
+// Both come from SAVE.EMI on the player's disc, read once at start.
 package qol
 
+import "core:encoding/endian"
 import "core:fmt"
 
 import bios "ps:psx/bios"
 import cpu "ps:psx/cpu"
+import spu "ps:psx/spu"
 
 import "ps:core"
+import "ps:core/disc"
 
 @(private = "file")
 MAP_KIND_WORLD :: 1
@@ -59,7 +62,9 @@ STATE_PLAYER_CONTROL :: 1
 AUTOSAVE_SETTLE :: 30
 
 @(private = "file")
-SAVE_EMI :: #load("../../../overlays/ov_801aa000_023.bin")
+SAVE_EMI :: "BIN/SYSTEM/SAVE.EMI" // on the disc (docs/disc-files.md, EMI containers)
+@(private = "file")
+SAVE_EMI_ID :: 23 // the overlay's id, its entry's info and its first word
 @(private = "file")
 SAVE_EMI_SIZE :: 36104
 @(private = "file")
@@ -79,16 +84,36 @@ GAME_REGION_SIZE :: 0x1650
 @(private = "file")
 SAVE_NAME :: "BASLUS-01324BOF4%02dUS"
 @(private = "file")
-SAVE_ICONS :: #load("../../../overlays/save_icons.bin") // one per save number
-@(private = "file")
 SAVE_ICON :: 0x80 // offset of the 16x16 4-bit icon in the header
 @(private = "file")
 ICON_SIZE :: 0x80
+
+// The save numbers' icons, in the texture that is SAVE.EMI's entry
+// ICON_ENTRY (4-bit, ICON_STRIDE bytes a row): icons 0..7 side by side from
+// ICON_BASE, 8..14 the same way ICON_BAND bytes further on, each ICON_ROWS
+// rows of ICON_ROW bytes.
+@(private = "file")
+ICON_ENTRY :: 3
+@(private = "file")
+ICON_BASE :: 0x7400
+@(private = "file")
+ICON_BAND :: 0x800
+@(private = "file")
+ICON_STRIDE :: 64
+@(private = "file")
+ICON_ROW :: 8
+@(private = "file")
+ICON_ROWS :: ICON_SIZE / ICON_ROW
+@(private = "file")
+ICONS_PER_BAND :: 8
 
 @(private = "file")
 save: struct {
 	map_kind:   cpu.Func_Proc,
 	field:      cpu.Func_Proc,
+	// SAVE.EMI's code, and an icon per save number (save_load).
+	code:       [SAVE_EMI_SIZE]u8,
+	icons:      [MAX_SAVE_SLOT * ICON_SIZE]u8,
 	// Map of the last autosave, and the map and vblank where the current
 	// stretch of player control began.
 	saved_map:  u32,
@@ -103,18 +128,57 @@ save: struct {
 @(private)
 save_init :: proc() -> bool {
 	save.map_kind = hook_field(AREA_KIND, map_kind) or_return
-	if len(SAVE_EMI) != SAVE_EMI_SIZE {
-		fmt.eprintfln("autosave: SAVE.EMI image is %d bytes, expected %d", len(SAVE_EMI), SAVE_EMI_SIZE)
+	d := spu.disc_image()
+	emi, read := disc.read_file(d, SAVE_EMI)
+	if !read {
+		fmt.eprintfln("autosave: cannot read %s from the disc", SAVE_EMI)
 		return false
 	}
-	if len(SAVE_ICONS) != MAX_SAVE_SLOT * ICON_SIZE {
-		fmt.eprintfln("autosave: save_icons.bin is %d bytes, expected %d", len(SAVE_ICONS), MAX_SAVE_SLOT * ICON_SIZE)
+	defer delete(emi)
+	if !save_load(emi, save.code[:], save.icons[:]) {
+		fmt.eprintfln("autosave: %s is not the US release's", SAVE_EMI)
 		return false
 	}
 	save.saved_map = NO_MAP
 	save.control_on = NO_MAP
 	save.field = hook_game_mode(MODE_FIELD, field_tick) or_return
 	return true
+}
+
+// The code of the save screen, and the icons as save headers hold them,
+// out of SAVE.EMI: a u32 count of entries, then 16 bytes each from 0x10
+// (u32 size, load address, info), their data from 0x800, each padded to
+// 2 KiB. False when it holds other code or no icons.
+@(private)
+save_load :: proc(emi, code, icons: []u8) -> bool {
+	word :: proc(d: []u8, at: int) -> u32 {
+		v, _ := endian.get_u32(d[min(at, len(d)):], .Little)
+		return v
+	}
+	found, drawn := false, false
+	off := 0x800
+	for k in 0 ..< int(min(word(emi, 0), (0x800 - 0x10) / 16)) {
+		size := int(word(emi, 0x10 + k * 16) & 0xffffff)
+		if off + size > len(emi) {return false}
+		data := emi[off:][:size]
+		if word(emi, 0x14 + k * 16) == SLOT_MENU && word(emi, 0x18 + k * 16) == SAVE_EMI_ID {
+			if len(data) != len(code) || word(data, 0) != SAVE_EMI_ID {return false}
+			copy(code, data)
+			found = true
+		}
+		if k == ICON_ENTRY {
+			for n in 0 ..< len(icons) / ICON_SIZE {
+				at := ICON_BASE + (n / ICONS_PER_BAND) * ICON_BAND + (n % ICONS_PER_BAND) * ICON_ROW
+				if at + (ICON_ROWS - 1) * ICON_STRIDE + ICON_ROW > len(data) {return false}
+				for r in 0 ..< ICON_ROWS {
+					copy(icons[n * ICON_SIZE + r * ICON_ROW:][:ICON_ROW], data[at + r * ICON_STRIDE:])
+				}
+			}
+			drawn = true
+		}
+		off = (off + size + 0x7ff) &~ 0x7ff
+	}
+	return found && drawn
 }
 
 @(private = "file")
@@ -186,12 +250,11 @@ build_save :: proc(number: int) {
 	copy(save.region[:], region)
 	screen_slot := cpu.lbu(SAVE_SCREEN_SLOT)
 
-	copy(slot_ram, SAVE_EMI)
+	copy(slot_ram, save.code[:])
 	cpu.sb(SAVE_SCREEN_SLOT, u32(number))
 	cpu.call(SAVE_BUILD)
 	buf := cpu.mem_slice(SAVE_BUFFER, SAVE_SIZE)
-	icons := SAVE_ICONS
-	copy(buf[SAVE_ICON:SAVE_ICON + ICON_SIZE], icons[number * ICON_SIZE:][:ICON_SIZE])
+	copy(buf[SAVE_ICON:SAVE_ICON + ICON_SIZE], save.icons[number * ICON_SIZE:][:ICON_SIZE])
 	x: u8 = 0
 	for b in buf[:SAVE_CHECKSUM] {
 		x ~= b
